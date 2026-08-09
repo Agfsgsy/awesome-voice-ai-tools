@@ -1,6 +1,6 @@
 """StyleTTS2 Plugin - Open Source high-quality TTS by yl4579"""
+import aiofiles
 from typing import Dict, List, Any
-from pathlib import Path
 from backend.plugins.tts_plugin_base import TTSPluginBase
 from backend.core.logger import get_logger
 
@@ -32,8 +32,8 @@ class StyleTTS2Plugin(TTSPluginBase):
 
     def check(self) -> bool:
         try:
-            import torch
-            import styles
+            import torch  # noqa: F401
+            import styles  # noqa: F401
             return True
         except ImportError:
             return False
@@ -61,7 +61,6 @@ class StyleTTS2Plugin(TTSPluginBase):
         if model_name not in self.STYLETTS2_MODELS:
             return {"success": False, "message": f"Unknown model: {model_name}"}
 
-        meta = self.STYLETTS2_MODELS[model_name]
         repo_path = self.models_dir / "StyleTTS2_repo"
 
         try:
@@ -115,16 +114,16 @@ class StyleTTS2Plugin(TTSPluginBase):
             if str(repo_path) not in sys_module.path:
                 sys_module.path.insert(0, str(repo_path))
 
-            import torch
-            import styles
+            import torch  # noqa: F401
+            import styles  # noqa: F401
             import yaml
-            from pathlib import Path as P
 
             config_path = repo_path / "Models" / "Config" / "config.yml"
             model_path = repo_path / "Models" / "LibriTTS" / "epoch_2nd_00100.pth"
 
-            with open(config_path, "r") as f:
-                config = yaml.safe_load(f)
+            async with aiofiles.open(config_path, "r") as f:
+                content = await f.read()
+                config = yaml.safe_load(content)
 
             model = styles.load_model(config, model_path, device="cpu")
             audio = model.inference(text, speed=speed)
@@ -134,7 +133,7 @@ class StyleTTS2Plugin(TTSPluginBase):
                 "engine": self.name,
                 "file": str(filepath),
                 "url": f"/api/downloads/{filepath.name}",
-                "message": f"Generated with StyleTTS2",
+                "message": "Generated with StyleTTS2",
             }
         except Exception as e:
             logger.error(f"StyleTTS2 generate failed: {e}")

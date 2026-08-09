@@ -1,6 +1,6 @@
 """Base class لجميع إضافات TTS"""
 from abc import ABC, abstractmethod
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any
 from pathlib import Path
 from backend.core.logger import get_logger
 from backend.core.config import MODELS_DIR, VOICES_DIR, OUTPUTS_DIR
@@ -79,7 +79,7 @@ class TTSPluginBase(ABC):
         filepath = OUTPUTS_DIR / out_name
 
         if isinstance(audio_data, bytes):
-            import wave, struct
+            import wave
             with wave.open(str(filepath), 'w') as wf:
                 wf.setnchannels(1)
                 wf.setsampwidth(2)
