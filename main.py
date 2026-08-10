@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from backend.core.config import APP_NAME, APP_VERSION, APP_HOST, APP_PORT, APP_DEBUG, FRONTEND_DIR
 from backend.core.logger import get_logger
@@ -37,6 +38,26 @@ app.add_middleware(
 )
 
 app.include_router(router)
+
+@app.get("/", response_class=HTMLResponse)
+async def index():
+    index_file = FRONTEND_DIR / "templates" / "index.html"
+    if index_file.exists():
+        with open(index_file, "r", encoding="utf-8") as f:
+            return f.read()
+    return "<h1>Index not found</h1>"
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+@app.get("/status")
+async def status():
+    return {"status": "ok"}
+
+@app.get("/version")
+async def version():
+    return {"version": APP_VERSION}
 
 static_dir = FRONTEND_DIR / "static"
 if static_dir.exists():
