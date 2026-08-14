@@ -479,6 +479,9 @@ async def api_cache_clear():
 
 @router.post("/api/files/{filename}/rename")
 async def api_rename_file(filename: str, req: RenameRequest):
+    if Path(filename).name != filename or Path(req.new_name).name != req.new_name:
+        raise HTTPException(status_code=400, detail="Invalid filename")
+
     found = None
     for d in [OUTPUTS_DIR, UPLOADS_DIR]:
         f = d / filename
