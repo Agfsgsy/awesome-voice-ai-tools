@@ -1,10 +1,9 @@
 name: CI
-
 on:
   push:
-    branches: [ "main" ]
+    branches: [ main ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ main ]
 
 jobs:
   test:
@@ -14,14 +13,17 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
-        python-version: "3.12"
-        cache: 'pip'
+        python-version: '3.12'
     - name: Install dependencies
       run: |
+        sudo apt-get update
+        sudo apt-get install -y ffmpeg libsndfile1
         python -m pip install --upgrade pip
-        pip install -r requirements.txt -r requirements-dev.txt
+        sed -i 's/TTS>=0.22.0/# TTS>=0.22.0/g' requirements-ai.txt
+        pip install -r requirements.txt
+        pip install -r requirements-dev.txt
+        pip install -r requirements-ai.txt
+        pip install numpy uvicorn speechrecognition pydub
     - name: Run tests
-      env:
-        PYTHONPATH: .
       run: |
         python -m pytest tests/
