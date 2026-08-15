@@ -39,8 +39,6 @@ def run_get_tests():
     else:
         print("\nAll GET endpoints passed!")
 
-if __name__ == "__main__":
-    run_get_tests()
 
 def run_post_tests():
     print("\nRunning POST endpoint tests...")
@@ -154,4 +152,5 @@ def run_post_tests():
         print("\nAll POST endpoints passed!")
 
 if __name__ == "__main__":
+    run_get_tests()
     run_post_tests()
