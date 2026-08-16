@@ -1,9 +1,21 @@
 """إعدادات المشروع المركزية"""
 import os
+import shutil
 from pathlib import Path
 from typing import Optional
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+env_file = BASE_DIR / ".env"
+env_example = BASE_DIR / ".env.example"
+if not env_file.exists() and env_example.exists():
+    shutil.copy(str(env_example), str(env_file))
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(env_file)
+except ImportError:
+    pass
 BACKEND_DIR = BASE_DIR / "backend"
 PLUGINS_DIR = BACKEND_DIR / "plugins" / "builtin"
 FRONTEND_DIR = BASE_DIR / "frontend"
