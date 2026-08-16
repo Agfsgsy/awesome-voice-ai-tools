@@ -52,6 +52,25 @@ class ModelManager:
                 return m
         return {"found": False}
 
+    def verify_models(self) -> Dict[str, Any]:
+        """Verify downloaded models and statuses"""
+        models = self.list_all_models()
+        verified = []
+        missing = []
+        for m in models:
+            if m.get("downloaded"):
+                verified.append(m)
+            else:
+                missing.append(m)
+        return {"success": True, "verified_count": len(verified), "missing_count": len(missing), "verified": verified}
+
+    def update_model(self, engine: str, model_name: str) -> Dict[str, Any]:
+        """Update a specific model (delete and redownload)"""
+        del_res = self.delete_model(engine, model_name)
+        if not del_res.get("success"):
+            return {"success": False, "message": "Failed to delete old model"}
+        return self.download_model(engine, model_name)
+
     def delete_model(self, engine: str, model_name: str) -> Dict[str, Any]:
         """حذف نموذج"""
         plugin = self._get_plugin(engine)
